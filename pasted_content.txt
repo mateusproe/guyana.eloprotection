@@ -1,0 +1,147 @@
+Você é um desenvolvedor sênior (Next.js/React/TypeScript/Tailwind).
+Contexto: Segue meu site em ZIP. Quero atualizar o projeto com as mudanças abaixo.
+
+Objetivo geral
+
+Trocar o formulário atual para enviar os dados ao n8n usando este endpoint:
+https://n8n.unadigital.dev/webhook/elo-lead
+
+Persistir o histórico do chat (minimizado) para que, ao reabrir, as mensagens anteriores continuem lá.
+
+UI/Conteúdo:
+
+No modo claro, todo texto dos botões deve ficar preto.
+
+Mudar TODOS os textos do site para INGLÊS, sem exceção (inclui placeholders, labels, SEO/meta, alt de imagens, CTAs, mensagens de erro/sucesso, rodapé, cabeçalho, etc.).
+
+Atualizar o número para “70+ active franchisees” (onde for mencionado).
+
+Em todos os vídeos, ativar autoplay + loop, com muted e playsInline para funcionar em mobile.
+
+No mobile, cortar 20% do topo do vídeo para centralizar o enquadramento (o vídeo deve parecer centrado verticalmente na tela do celular).
+
+Detalhamento técnico (faça exatamente)
+1) Form → n8n
+
+NÃO exponha o endpoint do n8n no cliente.
+Crie uma rota de API no Next:
+
+App Router: app/api/lead/route.ts
+
+(Ou Pages Router: pages/api/lead.ts, se o projeto usar essa estrutura)
+
+A rota deve receber POST em JSON com este formato:
+
+{
+  "area": 45,               // number ≥ 0; use ponto como decimal
+  "unit": "m2",             // "m2" | "ft2"
+  "fullName": "Name",       // required
+  "email": "email@x.com",   // required, válido
+  "phone": "11999999999",   // required; apenas dígitos (8–20)
+  "company": "Company",     // opcional
+  "website": ""             // honeypot (deve ficar vazio)
+}
+
+
+Validações mínimas no server: fullName, email (padrão simples), phone (8–20 dígitos), area >= 0.
+Rejeite se website (honeypot) vier preenchido.
+
+A rota deve repassar o JSON para https://n8n.unadigital.dev/webhook/elo-lead com Content-Type: application/json.
+Retorne ao cliente { ok: true, message: "Lead received" } em sucesso, e mensagens claras em erro.
+
+No formulário React atual, ajustar o onSubmit para enviar a /api/lead com fetch (POST/JSON).
+
+Normalizar telefone (remover não dígitos).
+
+Converter area para número (trocar vírgula por ponto).
+
+Adicionar um honeypot invisível:
+
+<input name="website" class="hidden" tabIndex="-1" autoComplete="off" />
+
+
+Estados de UI: “Sending…”, sucesso, erro.
+
+2) Chat: minimizar e manter histórico
+
+O componente do chat deve persistir:
+
+Histórico de mensagens (array) e
+
+Estado minimizado/aberto
+em localStorage (ex.: chaves chatHistory e chatMinimized).
+
+Ao minimizar, salve imediatamente ambos.
+
+Ao reabrir/carregar a página, rehidrate o chat lendo de localStorage e renderize as mensagens anteriores e o estado minimizado correto.
+
+Não perder histórico entre navegações internas.
+
+3) UI/Conteúdo
+
+Light mode: garantir que todos os botões tenham texto preto.
+Se usar Tailwind, ajuste as classes (ex.: text-black no estado claro, respeitando dark: onde existir).
+Cuide do contraste/hover/focus.
+
+Tradução total para inglês (sem exceção):
+
+Todas as strings hardcoded do projeto (componentes, seções, modais, mensagens, placeholders, validações, menus, footers).
+
+Títulos de página, meta/SEO (<title>, meta description, Open Graph, etc.), alt de imagens.
+
+Atualize contagem para “70+ active franchisees”.
+
+Vídeos:
+
+Adicionar autoPlay, muted, loop, playsInline.
+
+Mobile (≤ 640px): aplicar corte de 20% do topo para centralizar visualmente.
+Sugestão CSS (preferencial, sem distorcer):
+
+@media (max-width: 640px) {
+  .video-wrapper {
+    position: relative;
+    overflow: hidden;
+    height: 56.25vw; /* 16:9 responsivo, ajuste conforme seu layout */
+  }
+  .video-wrapper video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* desloca o enquadramento para baixo, simulando corte do topo */
+    object-position: 50% 20%;
+  }
+}
+
+
+Se já existir wrapper, apenas ajuste object-fit: cover e object-position: 50% 20%.
+
+Entregáveis
+
+Código final completo dos arquivos alterados/novos (rota /api/lead, componentes do form e do chat, estilos).
+
+Lista de arquivos modificados + breve descrição do que mudou.
+
+Confirme que nenhuma referência textual ficou em português.
+
+Teste manual demonstrado:
+
+curl para /api/lead com um payload de exemplo e resposta { ok: true }.
+
+Vídeos em autoplay/loop no desktop e mobile.
+
+Chat mantém histórico após minimizar/fechar/abrir.
+
+Critérios de aceite
+
+Submeter o formulário retorna sucesso e registra no n8n.
+
+Chat reabre com as mensagens anteriores preservadas.
+
+Em modo claro, todo texto de botão é preto.
+
+100% do conteúdo em inglês, sem exceções.
+
+Vídeos em autoplay + loop + muted + playsInline e, no mobile, com corte visual do topo (20%) centralizando o enquadramento.
+
+Frase atualizada para “70+ active franchisees.”
